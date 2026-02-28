@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ÉLITE — School of Business</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+<style>
+  /* ── Reset & Base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:      #F4F2ED;
+    --surface: #FEFCF8;
+    --border:  #E2DED6;
+    --text:    #1C1B19;
+    --sub:     #7A786F;
+    --muted:   #B0ADA5;
+    --accent:  #C8410A;
+    --accentbg:#FDF2EC;
+    --white:   #FEFCF8;
+    --font:    'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  html { font-size: 16px; scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: var(--font); -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  ::selection { background: #C8410A22; }
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+
+  /* ── Typography helpers ── */
+  .label {
+    font-size: 10px; font-weight: 500; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--muted); font-family: var(--font);
+  }
+  .num {
+    font-size: 11px; font-weight: 400; color: var(--muted);
+    letter-spacing: 0.04em; font-family: var(--font);
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 48px; height: 52px;
+  }
+  .nav-logo {
+    background: none; border: none; cursor: pointer;
+    font-family: var(--font); font-size: 13px; font-weight: 600;
+    color: var(--text); letter-spacing: 0.06em;
+  }
+  .nav-links { display: flex; gap: 2px; }
+  .nav-link {
+    background: none; border: none; border-bottom: 2px solid transparent;
+    cursor: pointer; font-family: var(--font); font-size: 12px;
+    font-weight: 500; color: var(--sub); letter-spacing: 0.04em;
+    padding: 0 16px; height: 52px; transition: color 0.18s, border-color 0.18s;
+  }
+  .nav-link:hover { color: var(--text); }
+  .nav-link.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── Layout ── */
+  main { padding-top: 52px; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .inner { max-width: 960px; margin: 0 auto; padding: 80px 48px; }
+
+  /* ── Rule ── */
+  .rule { height: 1px; background: var(--border); }
+
+  /* ── Buttons ── */
+  .btn {
+    font-family: var(--font); font-size: 13px; font-weight: 500;
+    letter-spacing: 0.04em; cursor: pointer; border: none;
+    padding: 12px 28px; transition: background 0.18s, color 0.18s;
+    display: inline-block;
+  }
+  .btn-primary { background: var(--accent); color: var(--white); }
+  .btn-primary:hover { background: #A8340A; }
+  .btn-secondary {
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { background: var(--border); }
+  .btn-ghost {
+    background: transparent; color: var(--sub); padding: 12px 0;
+  }
+  .btn-ghost:hover { color: var(--accent); }
+
+  /* ════════════════════════════════════
+     LANDING
+  ════════════════════════════════════ */
+  #page-landing .eyebrow {
+    display: flex; align-items: center; gap: 24px; margin-bottom: 64px;
+  }
+  .eyebrow-div { width: 1px; height: 12px; background: var(--border); }
+  #page-landing h1 {
+    font-size: clamp(44px, 7vw, 88px); font-weight: 300;
+    color: var(--text); line-height: 1.05; letter-spacing: -1.5px;
+    margin-bottom: 48px;
+  }
+  #page-landing h1 span { color: var(--accent); }
+  .landing-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+    align-items: start; margin: 40px 0 0;
+  }
+  .landing-desc {
+    font-size: 16px; color: var(--sub); line-height: 1.75; font-weight: 400;
+  }
+  .landing-cta { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+
+  /* Programme index */
+  .prog-row {
+    display: flex; align-items: center; gap: 32px;
+    padding: 20px 0; cursor: pointer; transition: padding-left 0.18s;
+  }
+  .prog-row:hover { padding-left: 4px; }
+  .prog-row:hover .prog-title { color: var(--accent); }
+  .prog-row:hover .prog-arrow { opacity: 1 !important; }
+  .prog-title {
+    font-size: 15px; font-weight: 500; color: var(--text);
+    flex: 1; transition: color 0.18s;
+  }
+  .prog-arrow { font-size: 12px; color: var(--accent); opacity: 0; transition: opacity 0.18s; }
+  .prog-level { min-width: 64px; }
+  .prog-num { min-width: 28px; }
+
+  /* Stats */
+  .stats-row { display: flex; gap: 48px; margin-top: 64px; flex-wrap: wrap; }
+  .stat-n { font-size: 22px; font-weight: 300; color: var(--text); letter-spacing: -0.5px; }
+
+  /* ════════════════════════════════════
+     QUIZ
+  ════════════════════════════════════ */
+  .quiz-layout {
+    display: flex; gap: 80px; min-height: calc(100vh - 52px);
+    max-width: 960px; margin: 0 auto; padding: 80px 48px;
+  }
+  .quiz-main { flex: 1; }
+  .quiz-sidebar { width: 220px; flex-shrink: 0; padding-top: 0; }
+
+  /* Progress dots */
+  .progress-track { display: flex; gap: 4px; margin-bottom: 48px; }
+  .progress-seg {
+    flex: 1; height: 2px; background: var(--border); transition: background 0.3s;
+  }
+  .progress-seg.done { background: var(--accent); }
+  .progress-seg.current { background: rgba(200,65,10,0.38); }
+
+  .quiz-dim { display: block; margin-bottom: 8px; }
+  .quiz-counter { font-size: 11px; color: var(--muted); margin-bottom: 0; }
+  .quiz-q {
+    font-size: clamp(20px, 3vw, 28px); font-weight: 300; color: var(--text);
+    line-height: 1.4; letter-spacing: -0.3px; margin: 12px 0 40px;
+  }
+
+  /* Options */
+  .option-row {
+    display: flex; align-items: center; gap: 20px;
+    padding: 18px 0; cursor: pointer; transition: padding-left 0.15s;
+    border-bottom: 1px solid var(--border);
+  }
+  .option-row:first-child { border-top: 1px solid var(--border); }
+  .option-row:hover:not(.selected) { padding-left: 6px; }
+  .option-dot {
+    width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+    background: var(--border); border: 1px solid var(--border); transition: background 0.15s;
+  }
+  .option-row.selected .option-dot { background: var(--accent); border-color: var(--accent); }
+  .option-text {
+    font-size: 15px; font-weight: 400; color: var(--sub); line-height: 1.55; transition: color 0.15s;
+  }
+  .option-row.selected .option-text { color: var(--text); font-weight: 500; }
+
+  /* Sidebar bars */
+  .sb-label { display: block; margin-bottom: 24px; }
+  .sb-bar-row { margin-bottom: 20px; }
+  .sb-bar-header { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .sb-bar-key { font-size: 11px; color: var(--sub); font-weight: 500; text-transform: capitalize; }
+  .sb-bar-val { font-size: 11px; color: var(--muted); }
+  .sb-track { height: 2px; background: var(--border); }
+  .sb-fill { height: 100%; background: var(--accent); transition: width 0.5s ease; }
+  .sb-dims { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border); }
+  .sb-dim-item { font-size: 11px; color: var(--muted); margin-bottom: 8px; line-height: 1.5; }
+
+  /* ════════════════════════════════════
+     RESULTS
+  ════════════════════════════════════ */
+  .results-header { margin-bottom: 64px; }
+  .results-h1 {
+    font-size: clamp(32px, 5vw, 56px); font-weight: 300; color: var(--text);
+    margin: 16px 0; line-height: 1.1; letter-spacing: -1px;
+  }
+  .results-sub { font-size: 16px; color: var(--sub); max-width: 520px; line-height: 1.75; }
+
+  .score-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px 64px; margin-bottom: 64px;
+  }
+  .score-item { }
+  .score-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .score-key { font-size: 13px; color: var(--text); font-weight: 500; }
+  .score-pct { font-size: 13px; color: var(--accent); font-weight: 500; }
+  .score-track { height: 3px; background: var(--border); }
+  .score-fill { height: 100%; background: var(--accent); transition: width 1.2s cubic-bezier(.22,1,.36,1); }
+
+  .secondary-box {
+    padding: 24px 28px; background: var(--surface);
+    border: 1px solid var(--border); margin-bottom: 64px;
+  }
+  .secondary-box .label { display: block; margin-bottom: 10px; }
+  .secondary-title { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+  .secondary-desc { font-size: 14px; color: var(--sub); line-height: 1.7; }
+
+  /* Rec rows */
+  .rec-row {
+    display: grid; grid-template-columns: 28px 64px 1fr 72px;
+    gap: 32px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--border);
+  }
+  .rec-name { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+  .rec-tag { font-size: 12px; color: var(--muted); }
+  .rec-pct { font-size: 22px; font-weight: 300; color: var(--sub); letter-spacing: -0.5px; }
+  .rec-pct.top { color: var(--accent); }
+  .rec-pct-label { font-size: 9px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 2px; }
+  .top-bar { width: 28px; height: 2px; background: var(--accent); margin-top: 4px; }
+
+  .results-cta { display: flex; gap: 16px; margin-top: 48px; }
+
+  /* ════════════════════════════════════
+     COURSES
+  ════════════════════════════════════ */
+  .courses-header { margin-bottom: 64px; }
+  .courses-h1 {
+    font-size: clamp(32px, 5vw, 56px); font-weight: 300; color: var(--text);
+    margin: 16px 0; line-height: 1.1; letter-spacing: -1px;
+  }
+  .courses-sub { font-size: 16px; color: var(--sub); max-width: 440px; line-height: 1.75; }
+
+  .course-row-header {
+    display: grid; grid-template-columns: 28px 64px 1fr 24px;
+    gap: 32px; align-items: center; padding: 24px 0;
+    cursor: pointer; border-bottom: 1px solid var(--border);
+  }
+  .course-row-header:hover .course-title { color: var(--accent); }
+  .course-title { font-size: 17px; font-weight: 500; color: var(--text); margin-bottom: 3px; transition: color 0.18s; }
+  .course-tagline { font-size: 12px; color: var(--muted); }
+  .course-toggle {
+    font-size: 18px; color: var(--muted); line-height: 1;
+    transition: transform 0.2s; user-select: none; text-align: center;
+  }
+  .course-toggle.open { transform: rotate(45deg); }
+
+  .course-body {
+    display: none; padding-bottom: 40px;
+    padding-left: calc(28px + 64px + 32px + 32px);
+    border-bottom: 1px solid var(--border);
+  }
+  .course-body.open { display: block; }
+  .course-desc { font-size: 15px; color: var(--sub); line-height: 1.75; margin: 0 0 36px; max-width: 540px; }
+
+  .modules-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--border); margin-bottom: 36px;
+  }
+  .module-cell {
+    padding: 16px 20px;
+  }
+  .module-name { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+  .module-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  .careers-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .career-tag {
+    font-size: 12px; color: var(--sub); padding: 5px 14px;
+    border: 1px solid var(--border);
+  }
+
+  .courses-cta {
+    display: grid; grid-template-columns: 1fr auto; gap: 32px;
+    align-items: center; padding: 40px 0; border-top: 1px solid var(--border);
+    margin-top: 80px;
+  }
+  .courses-cta-h { font-size: 18px; font-weight: 300; color: var(--text); margin-bottom: 6px; letter-spacing: -0.3px; }
+  .courses-cta-p { font-size: 14px; color: var(--sub); line-height: 1.6; }
+
+  /* ── Responsive ── */
+  @media (max-width: 700px) {
+    nav { padding: 0 20px; }
+    .inner { padding: 60px 20px; }
+    .quiz-layout { flex-direction: column; padding: 60px 20px; gap: 40px; }
+    .quiz-sidebar { width: 100%; }
+    .landing-grid { grid-template-columns: 1fr; gap: 32px; }
+    .score-grid { grid-template-columns: 1fr; gap: 20px; }
+    .rec-row { grid-template-columns: 28px 1fr 60px; }
+    .rec-row .num:first-child { display: none; }
+    .course-row-header { grid-template-columns: 28px 1fr 24px; }
+    .course-row-header .label { display: none; }
+    .course-body { padding-left: 20px; }
+    .modules-grid { grid-template-columns: 1fr; }
+    .courses-cta { grid-template-columns: 1fr; }
+    .stats-row { gap: 28px; }
+    #page-landing .eyebrow { flex-wrap: wrap; gap: 12px; }
+    .nav-links .nav-link:nth-child(1) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <button class="nav-logo" onclick="showPage('landing')">ÉLITE</button>
+  <div class="nav-links">
+    <button class="nav-link active" data-page="landing" onclick="showPage('landing')">Home</button>
+    <button class="nav-link" data-page="courses" onclick="showPage('courses')">Programmes</button>
+    <button class="nav-link" data-page="quiz" onclick="startQuiz()">Assessment</button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ══════════════════════════════════
+       LANDING
+  ══════════════════════════════════ -->
+  <div id="page-landing" class="page active">
+    <div class="inner">
+      <div class="eyebrow">
+        <span class="label">School of Business</span>
+        <div class="eyebrow-div"></div>
+        <span class="label">Creative Domains</span>
+        <div class="eyebrow-div"></div>
+        <span class="label">Higher Education</span>
+      </div>
+
+      <h1>Find the programme<br /><span>that fits who you are.</span></h1>
+
+      <div class="rule"></div>
+
+      <div class="landing-grid">
+        <p class="landing-desc">
+          Answer seven questions. Our psychotechnic assessment evaluates your creative, analytical, brand, and cultural intelligence — then matches you to the right programme.
+        </p>
+        <div class="landing-cta">
+          <button class="btn btn-primary" onclick="startQuiz()">Begin Assessment →</button>
+          <button class="btn btn-ghost" onclick="showPage('courses')">Browse all programmes</button>
+        </div>
+      </div>
+
+      <!-- Programme index -->
+      <div style="margin-top:96px;">
+        <div class="rule"></div>
+        <div class="prog-row" onclick="showPage('courses')">
+          <span class="num prog-num">01</span>
+          <span class="label prog-level">Bachelor</span>
+          <span class="prog-title">Fashion &amp; Lifestyle Business Management</span>
+          <span class="prog-arrow">→</span>
+        </div>
+        <div class="rule"></div>
+        <div class="prog-row" onclick="showPage('courses')">
+          <span class="num prog-num">02</span>
+          <span class="label prog-level">Master</span>
+          <span class="prog-title">Global Luxury Brand Management</span>
+          <span class="prog-arrow">→</span>
+        </div>
+        <div class="rule"></div>
+        <div class="prog-row" onclick="showPage('courses')">
+          <span class="num prog-num">03</span>
+          <span class="label prog-level">Master</span>
+          <span class="prog-title">BBA with Dual Specialisation</span>
+          <span class="prog-arrow">→</span>
+        </div>
+        <div class="rule"></div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div>
+          <div class="stat-n">7</div>
+          <span class="label">Questions</span>
+        </div>
+        <div>
+          <div class="stat-n">4</div>
+          <span class="label">Dimensions evaluated</span>
+        </div>
+        <div>
+          <div class="stat-n">3</div>
+          <span class="label">Programmes</span>
+        </div>
+        <div>
+          <div class="stat-n">&lt; 5 min</div>
+          <span class="label">Assessment time</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       QUIZ
+  ══════════════════════════════════ -->
+  <div id="page-quiz" class="page">
+    <div class="quiz-layout">
+      <div class="quiz-main" id="quiz-main"></div>
+      <div class="quiz-sidebar">
+        <span class="label sb-label">Your profile so far</span>
+        <div id="sb-bars"></div>
+        <div class="sb-dims">
+          <span class="label" style="display:block;margin-bottom:12px;">Dimensions</span>
+          <div class="sb-dim-item">— Creative Vision</div>
+          <div class="sb-dim-item">— Strategic Analytics</div>
+          <div class="sb-dim-item">— Brand Intelligence</div>
+          <div class="sb-dim-item">— Cultural Empathy</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       RESULTS
+  ══════════════════════════════════ -->
+  <div id="page-results" class="page">
+    <div class="inner" id="results-inner"></div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       COURSES
+  ══════════════════════════════════ -->
+  <div id="page-courses" class="page">
+    <div class="inner">
+      <div class="courses-header">
+        <span class="label">School of Business — Creative Domains</span>
+        <h1 class="courses-h1">Programmes</h1>
+        <p class="courses-sub">Three pathways into the creative economy. Each designed with precision to match a distinct professional profile.</p>
+      </div>
+
+      <div class="rule"></div>
+
+      <!-- Course 01 -->
+      <div class="course-row-header" onclick="toggleCourse('c01')">
+        <span class="num">01</span>
+        <span class="label">Bachelor</span>
+        <div>
+          <p class="course-title">Fashion &amp; Lifestyle Business Management</p>
+          <p class="course-tagline">Where aesthetic vision meets commercial strategy.</p>
+        </div>
+        <span class="course-toggle" id="toggle-c01">+</span>
+      </div>
+      <div class="course-body" id="body-c01">
+        <p class="course-desc">A programme designed for creatives who think commercially. Master trend intelligence, retail management, brand communication and sustainable fashion — graduating ready to lead in a culturally-driven industry.</p>
+        <span class="label" style="display:block;margin-bottom:16px;">Core Modules</span>
+        <div class="modules-grid">
+          <div class="module-cell" style="border-right:1px solid var(--border);border-bottom:1px solid var(--border);">
+            <p class="module-name">Fashion History &amp; Culture</p>
+            <p class="module-desc">Decode the cultural codes that drive fashion's evolution</p>
+          </div>
+          <div class="module-cell" style="border-bottom:1px solid var(--border);">
+            <p class="module-name">Retail &amp; Merchandising Strategy</p>
+            <p class="module-desc">Master the science and art of fashion retail</p>
+          </div>
+          <div class="module-cell" style="border-right:1px solid var(--border);border-bottom:1px solid var(--border);">
+            <p class="module-name">Brand Communication</p>
+            <p class="module-desc">Craft narratives that create desire and loyalty</p>
+          </div>
+          <div class="module-cell" style="border-bottom:1px solid var(--border);">
+            <p class="module-name">Lifestyle Consumer Psychology</p>
+            <p class="module-desc">Understand the deep motivations behind lifestyle choices</p>
+          </div>
+          <div class="module-cell" style="border-right:1px solid var(--border);">
+            <p class="module-name">Sustainable Fashion Business</p>
+            <p class="module-desc">Lead the shift toward circular, responsible fashion</p>
+          </div>
+          <div class="module-cell">
+            <p class="module-name">Creative Direction for Business</p>
+            <p class="module-desc">Bridge visual creativity and commercial objectives</p>
+          </div>
+        </div>
+        <span class="label" style="display:block;margin-bottom:12px;">Career Pathways</span>
+        <div class="careers-list">
+          <span class="career-tag">Fashion Buyer</span>
+          <span class="career-tag">Brand Manager</span>
+          <span class="career-tag">Visual Merchandiser</span>
+          <span class="career-tag">Lifestyle Director</span>
+          <span class="career-tag">Trend Analyst</span>
+        </div>
+      </div>
+
+      <!-- Course 02 -->
+      <div class="course-row-header" onclick="toggleCourse('c02')">
+        <span class="num">02</span>
+        <span class="label">Master</span>
+        <div>
+          <p class="course-title">Global Luxury Brand Management</p>
+          <p class="course-tagline">Commanding the architecture of desire at global scale.</p>
+        </div>
+        <span class="course-toggle" id="toggle-c02">+</span>
+      </div>
+      <div class="course-body" id="body-c02">
+        <p class="course-desc">For those who aspire to lead iconic luxury houses. Immerse in luxury heritage, brand equity management, digital luxury strategy and the psychology of exclusivity.</p>
+        <span class="label" style="display:block;margin-bottom:16px;">Core Modules</span>
+        <div class="modules-grid">
+          <div class="module-cell" style="border-right:1px solid var(--border);border-bottom:1px solid var(--border);">
+            <p class="module-name">Luxury Brand Architecture</p>
+            <p class="module-desc">How heritage and mythology create brand equity</p>
+          </div>
+          <div class="module-cell" style="border-bottom:1px solid var(--border);">
+            <p class="module-name">Global Luxury Consumer Behaviour</p>
+            <p class="module-desc">Profile the new global luxury consumer across cultures</p>
+          </div>
+          <div class="module-cell" style="border-right:1px solid var(--border);border-bottom:1px solid var(--border);">
+            <p class="module-name">Digital &amp; Social Luxury Strategy</p>
+            <p class="module-desc">Navigate the paradox of luxury in a digital world</p>
+          </div>
+          <div class="module-cell" style="border-bottom:1px solid var(--border);">
+            <p class="module-name">Luxury Retail Experience Design</p>
+            <p class="module-desc">Orchestrate the multi-sensory luxury purchase experience</p>
+          </div>
+          <div class="module-cell" style="border-right:1px solid var(--border);">
+            <p class="module-name">Luxury Brand Valuation</p>
+            <p class="module-desc">Measure and grow intangible brand assets</p>
+          </div>
+          <div class="module-cell">
+            <p class="module-name">Innovation in Luxury</p>
+            <p class="module-desc">Lead disruption while protecting brand integrity</p>
+          </div>
+        </div>
+        <span class="label" style="display:block;margin-bottom:12px;">Career Pathways</span>
+        <div class="careers-list">
+          <span class="career-tag">Luxury Brand Director</span>
+          <span class="career-tag">Global Marketing Director</span>
+          <span class="career-tag">Heritage Director</span>
+          <span class="career-tag">Client Relations VP</span>
+          <span class="career-tag">Luxury Consultant</span>
+        </div>
+      </div>
+
+      <!-- Course 03 -->
+      <div class="course-row-header" onclick="toggleCourse('c03')">
+        <span class="num">03</span>
+        <span class="label">Master</span>
+        <div>
+          <p class="course-title">BBA with Dual Specialisation</p>
+          <p class="course-tagline">Two disciplines. One strategic advantage.</p>
+        </div>
+        <span class="course-toggle" id="toggle-c03">+</span>
+      </div>
+      <div class="course-body" id="body-c03">
+        <p class="course-desc">A uniquely flexible Master's for ambitious professionals who refuse a single path. Choose two complementary specialisations from Fashion Tech, Luxury Retail, Creative Entrepreneurship or Global Brand Strategy.</p>
+        <span class="label" style="display:block;margin-bottom:16px;">Core Modules</span>
+        <div class="modules-grid">
+          <div class="module-cell" style="border-right:1px solid var(--border);border-bottom:1px solid var(--border);">
+            <p class="module-name">Specialisation Track A</p>
+            <p class="module-desc">Deep immersion in your primary area of expertise</p>
+          </div>
+          <div class="module-cell" style="border-bottom:1px solid var(--border);">
+            <p class="module-name">Specialisation Track B</p>
+            <p class="module-desc">Cross-disciplinary mastery of your second discipline</p>
+          </div>
+          <div class="module-cell" style="border-right:1px solid var(--border);border-bottom:1px solid var(--border);">
+            <p class="module-name">Integrated Strategy Workshop</p>
+            <p class="module-desc">Synthesise both disciplines in real-world challenges</p>
+          </div>
+          <div class="module-cell" style="border-bottom:1px solid var(--border);">
+            <p class="module-name">Innovation &amp; Entrepreneurship</p>
+            <p class="module-desc">Launch and scale creative business ventures</p>
+          </div>
+          <div class="module-cell" style="border-right:1px solid var(--border);">
+            <p class="module-name">Industry Consulting Project</p>
+            <p class="module-desc">Apply your dual expertise with a partner company</p>
+          </div>
+          <div class="module-cell">
+            <p class="module-name">Leadership &amp; Change Management</p>
+            <p class="module-desc">Lead organisations through creative transformation</p>
+          </div>
+        </div>
+        <span class="label" style="display:block;margin-bottom:12px;">Career Pathways</span>
+        <div class="careers-list">
+          <span class="career-tag">Entrepreneur</span>
+          <span class="career-tag">Creative Strategist</span>
+          <span class="career-tag">Business Development Director</span>
+          <span class="career-tag">Product Innovation Lead</span>
+          <span class="career-tag">Consulting Partner</span>
+        </div>
+      </div>
+
+      <div class="rule"></div>
+
+      <!-- Bottom CTA -->
+      <div class="courses-cta">
+        <div>
+          <p class="courses-cta-h">Not sure which programme suits you?</p>
+          <p class="courses-cta-p">Take the seven-question psychotechnic assessment and receive a personalised recommendation.</p>
+        </div>
+        <button class="btn btn-primary" onclick="startQuiz()">Begin Assessment →</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════
+const QUIZ = [
+  {
+    id:1, dimension:"creativity",
+    dimLabel:"Creative Intelligence",
+    question:"You enter a luxury boutique. What captures your attention first?",
+    options:[
+      {text:"The visual storytelling — how every element creates a world",score:{creativity:3,analytics:0,brand:2,lifestyle:2}},
+      {text:"The brand history and heritage behind each piece",score:{creativity:1,analytics:1,brand:3,lifestyle:1}},
+      {text:"The customer experience and service quality",score:{creativity:1,analytics:2,brand:2,lifestyle:3}},
+      {text:"The pricing strategy and market positioning signals",score:{creativity:0,analytics:3,brand:2,lifestyle:1}},
+    ],
+  },
+  {
+    id:2, dimension:"analytics",
+    dimLabel:"Analytical Intelligence",
+    question:"A fashion startup needs to enter a new market. Your first instinct?",
+    options:[
+      {text:"Identify the cultural values shaping consumer desire",score:{creativity:2,analytics:1,brand:3,lifestyle:1}},
+      {text:"Analyse competitors and find white-space opportunities",score:{creativity:0,analytics:3,brand:1,lifestyle:2}},
+      {text:"Design a trend-forward product line that creates demand",score:{creativity:3,analytics:0,brand:1,lifestyle:2}},
+      {text:"Map the local lifestyle ecosystem and distribution channels",score:{creativity:1,analytics:2,brand:1,lifestyle:3}},
+    ],
+  },
+  {
+    id:3, dimension:"brand",
+    dimLabel:"Brand Intelligence",
+    question:"Which statement resonates most deeply with you?",
+    options:[
+      {text:"Luxury is scarcity of experience, not just objects",score:{creativity:2,analytics:1,brand:3,lifestyle:1}},
+      {text:"Fashion is a language that speaks before words do",score:{creativity:3,analytics:0,brand:2,lifestyle:2}},
+      {text:"Great brands are built on data-driven emotional architecture",score:{creativity:0,analytics:3,brand:2,lifestyle:1}},
+      {text:"The future of fashion is rooted in sustainable lifestyle",score:{creativity:1,analytics:1,brand:1,lifestyle:3}},
+    ],
+  },
+  {
+    id:4, dimension:"lifestyle",
+    dimLabel:"Cultural Intelligence",
+    question:"How do you primarily make important decisions?",
+    options:[
+      {text:"I trust my aesthetic intuition and creative instinct",score:{creativity:3,analytics:0,brand:2,lifestyle:1}},
+      {text:"I research deeply before committing to a direction",score:{creativity:0,analytics:3,brand:1,lifestyle:2}},
+      {text:"I consider how it aligns with my personal values",score:{creativity:1,analytics:1,brand:2,lifestyle:3}},
+      {text:"I look at what successful brands have done in similar situations",score:{creativity:1,analytics:2,brand:3,lifestyle:1}},
+    ],
+  },
+  {
+    id:5, dimension:"creativity",
+    dimLabel:"Creative Intelligence",
+    question:"Your ideal professional environment looks like what?",
+    options:[
+      {text:"A creative studio where ideas translate into visual concepts",score:{creativity:3,analytics:0,brand:2,lifestyle:1}},
+      {text:"A boardroom with global brand strategists and heritage teams",score:{creativity:1,analytics:1,brand:3,lifestyle:1}},
+      {text:"International markets — different cities, different cultures",score:{creativity:1,analytics:2,brand:1,lifestyle:3}},
+      {text:"A consulting role bridging business intelligence and creative vision",score:{creativity:2,analytics:3,brand:1,lifestyle:1}},
+    ],
+  },
+  {
+    id:6, dimension:"brand",
+    dimLabel:"Brand Intelligence",
+    question:"You are asked to revitalise a declining luxury brand. You start with?",
+    options:[
+      {text:"Redefining the brand's founding myth and cultural codes",score:{creativity:2,analytics:0,brand:3,lifestyle:1}},
+      {text:"Mapping the shifting values of the new luxury consumer",score:{creativity:1,analytics:2,brand:1,lifestyle:3}},
+      {text:"Developing a bold creative direction that generates desire",score:{creativity:3,analytics:0,brand:2,lifestyle:1}},
+      {text:"Financial restructuring and strategic market segmentation",score:{creativity:0,analytics:3,brand:2,lifestyle:1}},
+    ],
+  },
+  {
+    id:7, dimension:"analytics",
+    dimLabel:"Analytical Intelligence",
+    question:"Which skill is your strongest natural asset?",
+    options:[
+      {text:"Seeing beauty, pattern and meaning in the world around me",score:{creativity:3,analytics:0,brand:1,lifestyle:2}},
+      {text:"Understanding what people truly want beneath the surface",score:{creativity:1,analytics:1,brand:2,lifestyle:3}},
+      {text:"Synthesising complex information into clear strategic insights",score:{creativity:0,analytics:3,brand:2,lifestyle:1}},
+      {text:"Building narratives that people remember and believe in",score:{creativity:2,analytics:1,brand:3,lifestyle:1}},
+    ],
+  },
+];
+
+const PROFILES = {
+  creativity:{label:"The Creative Visionary",desc:"You perceive the world through an aesthetic lens. Your rare ability to generate ideas that move people emotionally is the foundation of great creative leadership."},
+  analytics: {label:"The Strategic Architect",desc:"You excel at decoding complex systems and building data-informed strategies. Your natural talent is turning market intelligence into decisive competitive advantage."},
+  brand:     {label:"The Brand Storyteller",desc:"You understand that powerful brands speak to identity and aspiration. You are gifted at building emotional architecture that turns products into cultural phenomena."},
+  lifestyle: {label:"The Cultural Connector",desc:"You have deep sensitivity to how people live and what they value. You bridge communities and trends with remarkable empathy and cultural intelligence."},
+};
+
+const COURSES_DATA = [
+  {num:"01",level:"Bachelor",title:"Fashion & Lifestyle Business Management",tagline:"Where aesthetic vision meets commercial strategy.",match:s=>s.creativity+s.lifestyle},
+  {num:"02",level:"Master",title:"Global Luxury Brand Management",tagline:"Commanding the architecture of desire at global scale.",match:s=>s.brand+s.analytics},
+  {num:"03",level:"Master",title:"BBA with Dual Specialisation",tagline:"Two disciplines. One strategic advantage.",match:s=>s.analytics+s.creativity},
+];
+
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+let currentQ = 0;
+let answers  = [];
+let selected = null;
+
+// ════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l => {
+    l.classList.toggle('active', l.dataset.page === id);
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function startQuiz() {
+  currentQ = 0; answers = []; selected = null;
+  showPage('quiz');
+  renderQuiz();
+}
+
+// ════════════════════════════════════════════
+// QUIZ RENDER
+// ════════════════════════════════════════════
+function renderQuiz() {
+  const q = QUIZ[currentQ];
+  selected = null;
+
+  // Progress track
+  let segs = '';
+  for (let i=0;i<QUIZ.length;i++) {
+    const cls = i<currentQ?'done':i===currentQ?'current':'';
+    segs += `<div class="progress-seg ${cls}"></div>`;
+  }
+
+  // Options
+  let opts = '';
+  q.options.forEach((o,i)=>{
+    opts += `
+      <div class="option-row" id="opt-${i}" onclick="selectOption(${i})">
+        <div class="option-dot" id="dot-${i}"></div>
+        <span class="option-text">${o.text}</span>
+      </div>`;
+  });
+
+  document.getElementById('quiz-main').innerHTML = `
+    <div class="progress-track">${segs}</div>
+    <span class="label quiz-dim">${q.dimLabel}</span>
+    <p class="num quiz-counter">${String(currentQ+1).padStart(2,'0')} / ${QUIZ.length}</p>
+    <h2 class="quiz-q">${q.question}</h2>
+    <div id="options-list">${opts}</div>
+    <div style="margin-top:36px;">
+      <button class="btn btn-secondary" id="next-btn" onclick="nextQuestion()" style="opacity:0.4;cursor:not-allowed;">
+        ${currentQ+1===QUIZ.length?'View Results':'Continue'} →
+      </button>
+    </div>
+  `;
+
+  renderSidebarBars();
+}
+
+function selectOption(i) {
+  // Deselect all
+  for(let j=0;j<QUIZ[currentQ].options.length;j++){
+    document.getElementById('opt-'+j)?.classList.remove('selected');
+  }
+  document.getElementById('opt-'+i)?.classList.add('selected');
+  selected = QUIZ[currentQ].options[i];
+
+  // Enable button
+  const btn = document.getElementById('next-btn');
+  btn.style.opacity = '1';
+  btn.style.cursor = 'pointer';
+  btn.className = 'btn btn-primary';
+}
+
+function nextQuestion() {
+  if (!selected) return;
+  answers.push(selected);
+
+  if (currentQ+1 >= QUIZ.length) {
+    const scores = {creativity:0,analytics:0,brand:0,lifestyle:0};
+    answers.forEach(a=>{ Object.entries(a.score).forEach(([k,v])=>{ scores[k]+=v; }); });
+    showResults(scores);
+  } else {
+    // Fade out, then advance
+    const main = document.getElementById('quiz-main');
+    main.style.opacity = '0';
+    main.style.transform = 'translateY(8px)';
+    main.style.transition = 'all 0.22s ease';
+    setTimeout(()=>{
+      currentQ++;
+      renderQuiz();
+      main.style.transition = 'none';
+      main.style.opacity = '0';
+      main.style.transform = 'translateY(8px)';
+      requestAnimationFrame(()=>{
+        requestAnimationFrame(()=>{
+          main.style.transition = 'all 0.22s ease';
+          main.style.opacity = '1';
+          main.style.transform = 'none';
+        });
+      });
+    }, 220);
+  }
+}
+
+function renderSidebarBars() {
+  const live = {creativity:0,analytics:0,brand:0,lifestyle:0};
+  answers.forEach(a=>{ Object.entries(a.score).forEach(([k,v])=>{ live[k]+=v; }); });
+  const maxV = Math.max(...Object.values(live),1);
+
+  const dimNames = {creativity:'Creativity',analytics:'Analytics',brand:'Brand',lifestyle:'Lifestyle'};
+  let html = '';
+  Object.entries(live).forEach(([k,v])=>{
+    const w = Math.round((v/maxV)*100);
+    html += `
+      <div class="sb-bar-row">
+        <div class="sb-bar-header">
+          <span class="sb-bar-key">${dimNames[k]}</span>
+          <span class="sb-bar-val">${v}</span>
+        </div>
+        <div class="sb-track"><div class="sb-fill" style="width:${w}%"></div></div>
+      </div>`;
+  });
+  document.getElementById('sb-bars').innerHTML = html;
+}
+
+// ════════════════════════════════════════════
+// RESULTS
+// ════════════════════════════════════════════
+function showResults(scores) {
+  // Get profile
+  const sorted = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  const primary = PROFILES[sorted[0][0]];
+  const secondary = PROFILES[sorted[1][0]];
+  const total = Object.values(scores).reduce((a,b)=>a+b,1);
+
+  // Score bars
+  const dims = [
+    {key:'creativity',label:'Creative Vision'},
+    {key:'analytics', label:'Strategic Analytics'},
+    {key:'brand',     label:'Brand Intelligence'},
+    {key:'lifestyle', label:'Cultural Empathy'},
+  ];
+  let scoreBars = '';
+  dims.forEach(d=>{
+    const pct = Math.round((scores[d.key]/total)*100);
+    scoreBars += `
+      <div class="score-item">
+        <div class="score-header">
+          <span class="score-key">${d.label}</span>
+          <span class="score-pct">${pct}%</span>
+        </div>
+        <div class="score-track"><div class="score-fill" style="width:0%" data-target="${pct}"></div></div>
+      </div>`;
+  });
+
+  // Recs
+  const maxP = 21;
+  const recs = COURSES_DATA.map(c=>({...c,score:c.match(scores)})).sort((a,b)=>b.score-a.score);
+  let recRows = '';
+  recs.forEach((c,i)=>{
+    const pct = Math.min(Math.round((c.score/maxP)*100),98);
+    recRows += `
+      <div class="rec-row">
+        <span class="num">${c.num}</span>
+        <div>
+          <span class="label">${c.level}</span>
+          ${i===0?'<div class="top-bar"></div>':''}
+        </div>
+        <div>
+          <p class="rec-name">${c.title}</p>
+          <p class="rec-tag">${c.tagline}</p>
+        </div>
+        <div style="text-align:right;">
+          <div class="rec-pct ${i===0?'top':''}">${pct}%</div>
+          <div class="rec-pct-label">match</div>
+        </div>
+      </div>`;
+  });
+
+  document.getElementById('results-inner').innerHTML = `
+    <div class="results-header">
+      <span class="label">Assessment Complete</span>
+      <h1 class="results-h1">${primary.label}</h1>
+      <p class="results-sub">${primary.desc}</p>
+    </div>
+    <div class="rule" style="margin-bottom:48px;"></div>
+
+    <span class="label" style="display:block;margin-bottom:28px;">Dimension Scores</span>
+    <div class="score-grid" style="margin-bottom:48px;">${scoreBars}</div>
+
+    <div class="secondary-box">
+      <span class="label">Secondary Strength</span>
+      <p class="secondary-title">${secondary.label}</p>
+      <p class="secondary-desc">${secondary.desc}</p>
+    </div>
+
+    <div class="rule" style="margin-bottom:48px;"></div>
+    <span class="label" style="display:block;margin-bottom:28px;">Programme Recommendations</span>
+    <div>${recRows}</div>
+
+    <div class="results-cta">
+      <button class="btn btn-primary" onclick="showPage('courses')">Explore programmes →</button>
+      <button class="btn btn-ghost" onclick="startQuiz()">Retake assessment</button>
+    </div>
+  `;
+
+  showPage('results');
+
+  // Animate bars
+  setTimeout(()=>{
+    document.querySelectorAll('.score-fill').forEach(el=>{
+      el.style.transition = 'width 1.2s cubic-bezier(.22,1,.36,1)';
+      el.style.width = el.dataset.target + '%';
+    });
+  }, 120);
+}
+
+// ════════════════════════════════════════════
+// COURSE ACCORDION
+// ════════════════════════════════════════════
+function toggleCourse(id) {
+  const body   = document.getElementById('body-' + id);
+  const toggle = document.getElementById('toggle-' + id);
+  const isOpen = body.classList.contains('open');
+  // Close all
+  document.querySelectorAll('.course-body').forEach(b=>b.classList.remove('open'));
+  document.querySelectorAll('.course-toggle').forEach(t=>{ t.classList.remove('open'); t.textContent='+'; });
+  // Open this one if it was closed
+  if (!isOpen) {
+    body.classList.add('open');
+    toggle.classList.add('open');
+    toggle.textContent = '+';
+  }
+}
+</script>
+</body>
+</html>
